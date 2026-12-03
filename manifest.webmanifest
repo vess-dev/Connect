@@ -1,0 +1,11 @@
+{
+  "name": "Akin",
+  "short_name": "Akin",
+  "description": "Find what the words have in common. Boards from 3×3 to 10×10.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f2ec",
+  "theme_color": "#1c1b22",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

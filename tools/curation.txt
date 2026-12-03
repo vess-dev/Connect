@@ -1,0 +1,71 @@
+# Curation applied by tools/build.mjs after mining.
+#
+#   keep: id ...        allow-list for a mined kind: once any "blank-..." id is kept, only the
+#                       kept blanks survive (same for any other id prefix)
+#   drop: id ...        remove a category
+#   cut <id>: WORD ...  remove members
+#   add <id>: WORD ...  add members (WORD:NOTE to attach a note)
+#   label <id> = text   rename        level <id> = n   re-grade
+#   region us: id ...   categories only dealt when US-specific trivia is switched on
+#   noauto <id>: WORD ...   veto WordNet's automatic overlap guesses (use * for all)
+
+region us: us-states us-cities great-lakes baseball-terms car-models us-presidents clue-weapons clue-suspects rice-krispies-mascots the-three-stooges baseball-bases
+
+# ---- fill in the blank: mined keys worth keeping
+keep: blank-back_ blank-_back blank-work_ blank-_work blank-home_ blank-down_ blank-_down blank-water_ blank-_water blank-_man blank-_room blank-play_ blank-_line blank-side_ blank-_side blank-news_ blank-night_ blank-hard_ blank-book_ blank-_book blank-_light blank-air_ blank-head_ blank-_head blank-_land blank-sun_ blank-heart_ blank-_box blank-_mark blank-fire_ blank-cross_ blank-sea_ blank-blood_ blank-_board blank-_fall blank-eye_ blank-post_ blank-wind_ blank-_stone blank-foot_ blank-snow_ blank-wood_ blank-_wood blank-_boat blank-_wear blank-_bird blank-rain_ blank-gun_ blank-_fish blank-_ball blank-_house blank-_age blank-_yard blank-_cake blank-_maker blank-_mate blank-_away blank-_piece blank-_weight blank-_proof blank-_hole blank-_stick blank-land_ blank-grand_ blank-key_ blank-star_ blank-hand_ blank-war_ blank-bar_ blank-car_ blank-man_ blank-house_ blank-_time blank-_top blank-_master blank-_case blank-_point blank-_front blank-_shot blank-_ten
+cut blank-_down: LAID TORN LOW UPSIDE SETTLE
+cut blank-water_: BORNE
+cut blank-_water: SHALLOW
+cut blank-_man: GOOD FREE
+cut blank-_room: HOME
+cut blank-play_: BLACKJACK
+cut blank-_line: CRYSTAL
+cut blank-_side: ALONG OPPOSITE
+cut blank-_light: SHED ULTRA
+cut blank-air_: BORNE POLLUTION CONDITIONER
+cut blank-_head: WELL GOD JAR
+cut blank-_land: SOUTH NORTH VACANT
+cut blank-heart_: DISEASE FAILURE
+cut blank-_box: CARDBOARD
+cut blank-blood_: CIRCULATION CHOLESTEROL
+cut blank-post_: SECONDARY OPERATIVE COLONIAL TRAUMATIC
+cut blank-_stone: FREE
+cut blank-foot_: TALL LOOSE WORSHIP FETISH
+cut blank-_wood: KING BAY PINE CEDAR
+cut blank-_boat: BANG BARE
+cut blank-_wear: OUTER SHELF
+cut blank-_house: SLAUGHTER
+cut blank-_maker: AUTO
+cut blank-_mate: AUTO
+cut blank-_away: CAR ROCK THROWN SHY BLOWN FARTHER SWEPT
+cut blank-_weight: LOSE MOLECULAR
+cut blank-_hole: GLORY
+cut blank-war_: SAW CRAFT
+cut blank-bar_: LOW
+cut blank-car_: MAN AWAY HIRE NET MINE DEALERSHIP
+cut blank-man_: GOLD NOSE GROVE DRAKE
+add blank-house_: PLANT FLY GUEST
+cut blank-_ten: PAT
+add blank-_ten: HAS GOT MIT FAT WRIT
+level blank-_ten = 4
+level blank-_age = 4
+
+# ---- rhymes that only work in some accents
+drop: rhy-very rhy-sure
+
+# ---- "start with / end with / hidden": drop members that are just the seed word in another form
+cut start-animals: COWBOY
+cut start-body-parts: BACKUP HANDLER
+cut start-relatives: DADDY MOMMY KINDLY
+cut start-vehicles: SHIPMENT
+cut hid-units-of-time: NOWADAYS
+cut hid-pronouns: THERE OTHERWISE
+cut end-pronouns: OTHER ANOTHER EITHER
+
+# ---- letter tricks: place names and filler out, a few classics in
+cut trick-only-a: SAVANNAH PANAMA
+cut trick-only-o: MOROCCO
+cut trick-home-row: DADA
+cut trick-notes: DADA
+cut trick-halves: DADA
+add trick-halves: BONBON TARTAR CANCAN DODO COUSCOUS BERIBERI

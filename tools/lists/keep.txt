@@ -1,0 +1,2 @@
+# Words that look like regular inflections (seed = see + d) but are not. Kept in mined groups.
+seed feed weed shed deed breed creed wicked crooked rugged ragged jagged wretched ceiling evening morning pudding herring earring news lens corps alas species series bus gas kiss boss pass less glass grass class cross dress press stress chess mess guess bless focus bonus virus minus plus atlas canvas bias chaos

@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Akin: find what the words have in common</title>
+<meta name="description" content="A word-grouping puzzle with a daily board and a calendar of past ones, sizes from 3×3 to 10×10, four difficulty levels, shareable puzzle codes and a maker for your own puzzles.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f2ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131217" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script>
+  // Set the theme before first paint so there is no flash.
+  (function () {
+    try {
+      var s = JSON.parse(localStorage.getItem('akin.settings') || '{}');
+      var t = s.theme === 'light' || s.theme === 'dark' ? s.theme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = t;
+    } catch (e) { document.documentElement.dataset.theme = 'light'; }
+    // The install manifest only loads from a web server; skip it when opened straight from disk.
+    if (location.protocol !== 'file:') { var l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l); }
+  })();
+</script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- group shapes: a second cue besides colour -->
+    <symbol id="shape-0" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></symbol>
+    <symbol id="shape-1" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/></symbol>
+    <symbol id="shape-2" viewBox="0 0 16 16"><path d="M8 2 14.5 13.5h-13z"/></symbol>
+    <symbol id="shape-3" viewBox="0 0 16 16"><path d="M8 1.5 14.5 8 8 14.5 1.5 8z"/></symbol>
+    <symbol id="shape-4" viewBox="0 0 16 16"><path d="m8 1.2 2 4.4 4.8.5-3.6 3.2 1 4.7L8 11.6 3.8 14l1-4.7L1.2 6.1 6 5.6z"/></symbol>
+    <symbol id="shape-5" viewBox="0 0 16 16"><path d="M8 1.5 14.2 6l-2.4 7.5H4.2L1.8 6z"/></symbol>
+    <symbol id="shape-6" viewBox="0 0 16 16"><path d="M4.5 2h7L15 8l-3.5 6h-7L1 8z"/></symbol>
+    <symbol id="shape-7" viewBox="0 0 16 16"><path d="M6 2h4v4h4v4h-4v4H6v-4H2V6h4z"/></symbol>
+    <symbol id="shape-8" viewBox="0 0 16 16"><path d="M8 14S1.5 10 1.5 5.8A3.3 3.3 0 0 1 8 4.6a3.3 3.3 0 0 1 6.5 1.2C14.5 10 8 14 8 14z"/></symbol>
+    <symbol id="shape-9" viewBox="0 0 16 16"><path d="M11.5 1.8a6.5 6.5 0 1 0 3 9.6A5.5 5.5 0 0 1 11.500 1.8z"/></symbol>
+    <!-- interface icons (24px, stroked) -->
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.5c2 0 3.3 1 4.3 2.6l2.4 4.8c1 1.600 2.300 2.600 4.300 2.600H21M3 17h3.500c1.300 0 2.300-.4 3.100-1.200M21 7h-3.500c-1.300 0-2.300.4-3.100 1.200M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
+    <symbol id="i-clear" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-hint" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.700.500 1 1.200 1 2.100h5c0-.900.300-1.600 1-2.100A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.500v15l12-7.500z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.800"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M4 4l16 16M9.900 5.800A10 10 0 0 1 12 5.500c6.400 0 10 6.500 10 6.500a17 17 0 0 1-3 3.700M6.300 7.700A17 17 0 0 0 2 12s3.600 6.500 10 6.500c1.400 0 2.700-.300 3.800-.800M9.900 10a2.800 2.800 0 0 0 4 4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16.500 4.500a2 2 0 0 1 3 3L8 19l-4 1zM14.500 6.500l3 3"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.300a2.600 2.600 0 0 1 5 .900c0 1.800-2.500 2.200-2.500 4M12 17.200v.100"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.500M8 7l4-3.500L16 7M5 12v7.500h14V12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M4 7h10M4 12h7M4 17h4M17 6v12M14 15l3 3 3-3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.200-4.200"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3.6L7 20z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10 10.5v6M14 10.5v6"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#tiles">Skip to the puzzle</a>
+
+<header class="top">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect class="m1" x="2" y="2" width="13" height="13" rx="3.500"/><rect class="m2" x="17" y="2" width="13" height="13" rx="3.500"/>
+      <rect class="m3" x="2" y="17" width="13" height="13" rx="3.500"/><rect class="m4" x="17" y="17" width="13" height="13" rx="3.500"/>
+    </svg>
+    <span class="brand-name">akin</span>
+  </div>
+  <nav class="top-nav" aria-label="Main">
+    <button class="btn ghost" data-open="dlg-new" aria-label="New puzzle" title="New puzzle (N)"><svg class="ico"><use href="#i-plus"/></svg><span>New</span></button>
+    <button class="btn ghost" id="btn-daily" data-open="dlg-daily" aria-label="Daily puzzles" title="Daily puzzles (D)"><svg class="ico"><use href="#i-calendar"/></svg><span>Daily</span><i class="nav-dot" id="daily-dot" hidden></i></button>
+    <button class="btn ghost" data-open="dlg-create" aria-label="Create a puzzle" title="Create a puzzle"><svg class="ico"><use href="#i-pencil"/></svg><span>Create</span></button>
+    <button class="btn ghost icon" data-open="dlg-stats" aria-label="Statistics" title="Statistics"><svg class="ico"><use href="#i-chart"/></svg></button>
+    <button class="btn ghost icon" data-open="dlg-help" aria-label="How to play" title="How to play"><svg class="ico"><use href="#i-help"/></svg></button>
+    <button class="btn ghost icon" data-open="dlg-settings" aria-label="Settings" title="Settings"><svg class="ico"><use href="#i-gear"/></svg></button>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hud" aria-label="Puzzle">
+    <div class="hud-info">
+      <h1 class="hud-title" id="hud-title">Loading…</h1>
+      <button class="chip" id="hud-code" title="Copy a link to this puzzle"><svg class="ico"><use href="#i-link"/></svg><span id="hud-code-text"></span></button>
+    </div>
+    <div class="hud-clock">
+      <button class="clock" id="clock" title="Hide or show the timer" aria-label="Timer"><span id="clock-text">0:00</span></button>
+      <button class="btn ghost icon" id="btn-pause" aria-label="Pause" title="Pause (P)"><svg class="ico"><use href="#i-pause"/></svg></button>
+    </div>
+  </section>
+
+  <section class="board-wrap" id="board-wrap">
+    <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+    <div class="board" id="board">
+      <div class="solved" id="solved"></div>
+      <div class="tiles" id="tiles" role="group" aria-label="Tiles"></div>
+    </div>
+    <div class="veil" id="veil" hidden>
+      <div class="veil-card">
+        <p class="veil-kicker" id="veil-kicker"></p>
+        <h2 id="veil-title">Paused</h2>
+        <p id="veil-text"></p>
+        <button class="btn primary big" id="veil-btn">Resume</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="status" aria-label="Progress">
+    <div class="mistakes" id="mistakes"></div>
+    <div class="picked" id="picked"></div>
+  </section>
+
+  <section class="actions" aria-label="Controls">
+    <div class="actions-left">
+      <button class="btn" id="btn-shuffle" title="Shuffle (S)"><svg class="ico"><use href="#i-shuffle"/></svg><span>Shuffle</span></button>
+      <button class="btn" id="btn-clear" title="Deselect all (Esc)"><svg class="ico"><use href="#i-clear"/></svg><span>Deselect</span></button>
+      <button class="btn" id="btn-hint" title="Hint (H)"><svg class="ico"><use href="#i-hint"/></svg><span>Hint</span></button>
+    </div>
+    <button class="btn primary big" id="btn-submit" title="Submit (Enter)">Submit</button>
+  </section>
+
+  <section class="tools" id="tools" aria-label="Sorting tools">
+    <div class="markers" id="markers" role="group" aria-label="Markers"></div>
+    <button class="btn small" id="btn-sort" title="Gather marked and selected tiles (G)"><svg class="ico"><use href="#i-sort"/></svg><span>Gather</span></button>
+    <label class="find"><svg class="ico"><use href="#i-search"/></svg><input id="find" type="search" placeholder="Find letters" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Highlight tiles containing these letters"></label>
+  </section>
+
+  <section class="endbar" id="endbar" hidden>
+    <button class="btn primary" id="btn-results">View result</button>
+    <button class="btn" id="btn-next">Next puzzle</button>
+  </section>
+
+  <details class="hist" id="hist" open>
+    <summary><span id="hist-title">History</span></summary>
+    <div class="hist-bar">
+      <button type="button" class="btn small" id="hist-undo" title="Undo (Z)">Undo</button>
+      <button type="button" class="btn small" id="hist-redo" title="Redo (Y)">Redo</button>
+      <span class="hist-note">Press a line to put the tiles back as they were then. Guesses and hints stay made.</span>
+    </div>
+    <ol class="hist-list" id="hist-list"></ol>
+  </details>
+
+  <details class="log" id="log">
+    <summary><span id="log-title">Guesses</span></summary>
+    <ol id="log-list"></ol>
+  </details>
+</main>
+
+<footer class="foot">
+  <p>Akin is free and runs entirely in your browser. Nothing you do here leaves your device.</p>
+</footer>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<!-- New puzzle -->
+<dialog id="dlg-new" class="dlg">
+  <form method="dialog" class="dlg-body">
+    <header class="dlg-head"><h2>New puzzle</h2><button class="btn ghost icon" value="cancel" aria-label="Close"><svg class="ico"><use href="#i-clear"/></svg></button></header>
+    <fieldset class="field">
+      <legend>Size</legend>
+      <div class="seg" id="new-size" role="radiogroup" aria-label="Size"></div>
+      <p class="hint" id="new-size-hint"></p>
+    </fieldset>
+    <fieldset class="field">
+      <legend>Difficulty</legend>
+      <div class="seg" id="new-diff" role="radiogroup" aria-label="Difficulty"></div>
+      <p class="hint" id="new-diff-hint"></p>
+    </fieldset>
+    <label class="check"><input type="checkbox" id="new-us"><span>Include US-specific trivia <small>states, presidents, baseball</small></span></label>
+    <div class="dlg-actions">
+      <button type="button" class="btn primary big wide" id="new-random">Random puzzle</button>
+    </div>
+    <div class="daily-card">
+      <div class="daily-text"><strong>Today’s daily</strong><small id="new-daily-desc"></small></div>
+      <div class="daily-btns">
+        <button type="button" class="btn" id="new-daily">Play</button>
+        <button type="button" class="btn" id="new-cal"><svg class="ico"><use href="#i-calendar"/></svg><span>Calendar</span></button>
+      </div>
+    </div>
+    <details class="more">
+      <summary>Seed, code or a date</summary>
+      <div class="more-body">
+      <label class="field"><span>Puzzle code, link or any seed word</span>
+        <span class="row"><input type="text" id="new-code" placeholder="Paste a code or type a word" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn" id="new-load">Load</button></span>
+      </label>
+      <p class="hint">A code or link opens exactly that puzzle. Anything else is used as a seed: the same word, size and difficulty always make the same puzzle.</p>
+      <label class="field"><span id="new-date-label">This size and difficulty, for a date</span>
+        <span class="row"><input type="date" id="new-date"><button type="button" class="btn" id="new-date-go">Play</button></span>
+      </label>
+      <p class="hint">Every size and difficulty has its own puzzle for each date, apart from the daily in the calendar, which is always a 4×4.</p>
+      <p class="err" id="new-err" role="alert"></p>
+      </div>
+    </details>
+  </form>
+</dialog>
+
+<!-- Daily calendar -->
+<dialog id="dlg-daily" class="dlg">
+  <form method="dialog" class="dlg-body">
+    <header class="dlg-head"><h2>Daily puzzles</h2><button class="btn ghost icon" value="cancel" aria-label="Close"><svg class="ico"><use href="#i-clear"/></svg></button></header>
+    <div class="res-stats cal-stats" id="cal-stats"></div>
+    <div class="cal-nav">
+      <button type="button" class="btn ghost icon" id="cal-prev" aria-label="Previous month" title="Previous month"><svg class="ico"><use href="#i-left"/></svg></button>
+      <strong class="cal-month" id="cal-month" aria-live="polite"></strong>
+      <button type="button" class="btn ghost icon" id="cal-next" aria-label="Next month" title="Next month"><svg class="ico"><use href="#i-right"/></svg></button>
+      <button type="button" class="btn" id="cal-today">Today</button>
+    </div>
+    <div class="cal">
+      <div class="cal-dow" id="cal-dow" aria-hidden="true"></div>
+      <div class="cal-grid" id="cal-grid" role="group" aria-labelledby="cal-month"></div>
+    </div>
+    <ul class="cal-key" aria-hidden="true">
+      <li><svg class="ico star"><use href="#i-star"/></svg>Flawless</li>
+      <li><svg class="ico"><use href="#i-check"/></svg>Solved</li>
+      <li><svg class="ico"><use href="#i-clear"/></svg>Missed</li>
+      <li><svg class="ico"><use href="#i-dots"/></svg>In progress</li>
+    </ul>
+    <section class="cal-detail" aria-label="The day selected">
+      <div class="cal-d-head"><strong id="cal-d-date"></strong><span id="cal-d-desc"></span></div>
+      <p id="cal-d-status" role="status"></p>
+      <div class="dlg-actions">
+        <button type="button" class="btn primary big" id="cal-go">Play</button>
+        <button type="button" class="btn big" id="cal-alt" hidden>Replay</button>
+      </div>
+    </section>
+    <p class="hint">One 4×4 a day, the same for everyone: gentlest on Monday, hardest at the weekend. The streak counts dailies solved on their own day.</p>
+  </form>
+</dialog>
+
+<!-- Create your own -->
+<dialog id="dlg-create" class="dlg wide">
+  <form method="dialog" class="dlg-body">
+    <header class="dlg-head"><h2>Make a puzzle</h2><button class="btn ghost icon" value="cancel" aria-label="Close"><svg class="ico"><use href="#i-clear"/></svg></button></header>
+    <p class="lead">Write the groups, then send the link. The answers are scrambled inside the link, so it will not give them away.</p>
+    <details class="more lib" id="mk-lib">
+      <summary><span id="mk-lib-title">My puzzles</span></summary>
+      <div class="more-body">
+      <ul class="lib-list" id="mk-sets"></ul>
+      <p class="hint" id="mk-sets-empty">Nothing saved yet. Save keeps the puzzle you are writing in this browser, finished or not, so you can come back to it.</p>
+      <label class="field"><span>Load from a code or link</span>
+        <span class="row"><input type="text" id="mk-code" placeholder="Paste a puzzle code or link" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn" id="mk-code-load">Load</button></span>
+      </label>
+      <p class="hint">A link you made earlier opens in the editor again. Loading a puzzle here shows its answers.</p>
+      <button type="button" class="btn" id="mk-from-board" hidden><svg class="ico"><use href="#i-pencil"/></svg><span>Edit the puzzle on the board</span></button>
+      <p class="err" id="mk-lib-err" role="alert"></p>
+      </div>
+    </details>
+    <div class="grid2">
+      <label class="field"><span>Title <small>optional</small></span><input type="text" id="mk-title" maxlength="60" autocomplete="off"></label>
+      <label class="field"><span>Made by <small>optional</small></span><input type="text" id="mk-author" maxlength="40" autocomplete="off"></label>
+    </div>
+    <div class="grid2 keep">
+      <label class="field"><span>Groups</span><select id="mk-groups"></select></label>
+      <label class="field"><span>Words per group</span><select id="mk-size"></select></label>
+    </div>
+    <div id="mk-list" class="mk-list"></div>
+    <ul class="err" id="mk-err" role="alert"></ul>
+    <ul class="tips" id="mk-tips"></ul>
+    <p class="mk-state" id="mk-state" role="status"></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn primary big" id="mk-copy"><svg class="ico"><use href="#i-link"/></svg><span>Copy link</span></button>
+      <button type="button" class="btn big" id="mk-play">Play it</button>
+      <button type="button" class="btn big" id="mk-save"><svg class="ico"><use href="#i-save"/></svg><span>Save</span></button>
+    </div>
+    <div class="dlg-actions">
+      <button type="button" class="btn" id="mk-save-new" hidden>Save as a new puzzle</button>
+      <button type="button" class="btn" id="mk-fill">Fill with an example</button>
+      <button type="button" class="btn" id="mk-clear">Start a new one</button>
+    </div>
+    <p class="hint" id="mk-note" role="status"></p>
+  </form>
+</dialog>
+
+<!-- Result -->
+<dialog id="dlg-result" class="dlg">
+  <form method="dialog" class="dlg-body center">
+    <header class="dlg-head"><h2 id="res-title">Solved</h2><button class="btn ghost icon" value="cancel" aria-label="Close"><svg class="ico"><use href="#i-clear"/></svg></button></header>
+    <p class="lead" id="res-sub"></p>
+    <div class="res-stats" id="res-stats"></div>
+    <div class="res-grid" id="res-grid" role="img" aria-label="Your guesses, one row each, coloured by the group each tile belonged to"></div>
+    <ul class="res-notes" id="res-notes"></ul>
+    <div class="dlg-actions">
+      <button type="button" class="btn primary big" id="res-share"><svg class="ico"><use href="#i-share"/></svg><span>Share result</span></button>
+      <button type="button" class="btn big" id="res-next">Next puzzle</button>
+      <button type="button" class="btn" id="res-link"><svg class="ico"><use href="#i-link"/></svg><span>Copy puzzle link</span></button>
+      <button type="button" class="btn" id="res-cal" hidden><svg class="ico"><use href="#i-calendar"/></svg><span>Calendar</span></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Out of mistakes -->
+<dialog id="dlg-out" class="dlg narrow">
+  <form method="dialog" class="dlg-body center">
+    <h2>Out of mistakes</h2>
+    <p class="lead" id="out-text"></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn primary big" id="out-keep">Keep trying</button>
+      <button type="button" class="btn big" id="out-reveal">Show the answers</button>
+    </div>
+    <p class="hint">Keep trying and the puzzle still counts as missed, but you get to finish it.</p>
+  </form>
+</dialog>
+
+<!-- Confirm -->
+<dialog id="dlg-confirm" class="dlg narrow">
+  <form method="dialog" class="dlg-body center">
+    <h2 id="cf-title">Leave this puzzle?</h2>
+    <p class="lead" id="cf-text"></p>
+    <div class="dlg-actions">
+      <button class="btn primary big" value="ok" id="cf-ok">Yes</button>
+      <button class="btn big" value="alt" id="cf-alt" hidden></button>
+      <button class="btn big" value="cancel">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Stats -->
+<dialog id="dlg-stats" class="dlg wide">
+  <form method="dialog" class="dlg-body">
+    <header class="dlg-head"><h2>Statistics</h2><button class="btn ghost icon" value="cancel" aria-label="Close"><svg class="ico"><use href="#i-clear"/></svg></button></header>
+    <div class="res-stats" id="st-top"></div>
+    <h3>Daily</h3>
+    <div class="res-stats" id="st-daily"></div>
+    <h3>By size and difficulty</h3>
+    <div class="table-wrap"><table class="st-table" id="st-table"></table></div>
+    <p class="hint">Solved and played, with your best time, for generated puzzles on this device. Puzzles made by hand are not counted, nor is a daily played a second time.</p>
+    <div class="dlg-actions"><button type="button" class="btn" id="st-reset">Reset statistics</button></div>
+    <p class="hint">Resetting also clears the results in the daily calendar.</p>
+  </form>
+</dialog>
+
+<!-- Settings -->
+<dialog id="dlg-settings" class="dlg">
+  <form method="dialog" class="dlg-body">
+    <header class="dlg-head"><h2>Settings</h2><button class="btn ghost icon" value="cancel" aria-label="Close"><svg class="ico"><use href="#i-clear"/></svg></button></header>
+    <div class="set">
+      <div class="set-row"><div><strong>Appearance</strong></div><div class="seg small" id="set-theme" role="radiogroup" aria-label="Appearance"></div></div>
+      <label class="set-row"><div><strong>Show the timer</strong><small>It keeps counting while hidden. Click the clock to toggle it.</small></div><input type="checkbox" class="switch" id="set-timer"></label>
+      <label class="set-row"><div><strong>Pause when I look away</strong><small>Hides the board and stops the clock when this tab or window loses focus.</small></div><input type="checkbox" class="switch" id="set-autopause"></label>
+      <label class="set-row"><div><strong>Unlimited mistakes</strong><small>No limit; mistakes are still counted. Applies from the next puzzle.</small></div><input type="checkbox" class="switch" id="set-unlimited"></label>
+      <div class="set-row"><div><strong>Markers and search</strong><small>Tools for sorting big boards.</small></div><div class="seg small" id="set-tools" role="radiogroup" aria-label="Markers and search"></div></div>
+      <label class="set-row"><div><strong>Shapes on groups</strong><small>Each group gets a shape as well as a colour.</small></div><input type="checkbox" class="switch" id="set-shapes"></label>
+      <label class="set-row"><div><strong>Reduce motion</strong><small>Fewer animations and no confetti.</small></div><input type="checkbox" class="switch" id="set-motion"></label>
+      <label class="set-row"><div><strong>Sounds</strong></div><input type="checkbox" class="switch" id="set-sound"></label>
+    </div>
+  </form>
+</dialog>
+
+<!-- Help -->
+<dialog id="dlg-help" class="dlg wide">
+  <form method="dialog" class="dlg-body prose">
+    <header class="dlg-head"><h2>How to play</h2><button class="btn ghost icon" value="cancel" aria-label="Close"><svg class="ico"><use href="#i-clear"/></svg></button></header>
+    <p class="lead">Sort the tiles into groups that have something in common. A 4×4 board hides four groups of four; a 10×10 hides ten groups of ten.</p>
+    <ol class="steps">
+      <li><strong>Select</strong> the tiles you think belong together, then press <strong>Submit</strong>.</li>
+      <li>Right, and the group locks in with its title. Wrong, and you lose a mistake. If you were close, the game says how many tiles were off.</li>
+      <li>Find every group before the mistakes run out. Every board has exactly one solution.</li>
+    </ol>
+    <h3>What links a group</h3>
+    <div class="examples">
+      <div class="ex"><span class="ex-t">A category</span><span class="ex-w">PLUM · FIG · MANGO · LIME</span><span class="ex-l">Fruits</span></div>
+      <div class="ex"><span class="ex-t">A missing word</span><span class="ex-w">SNOW · FOOT · EYE · BASE</span><span class="ex-l">___ BALL</span></div>
+      <div class="ex"><span class="ex-t">Sound or spelling</span><span class="ex-w">BLUE · SHOE · THROUGH · ZOO</span><span class="ex-l">Rhyme with YOU</span></div>
+      <div class="ex"><span class="ex-t">Something hidden</span><span class="ex-w"><u>LEG</u>END · <u>ARM</u>Y · <u>CHIN</u>A · <u>EAR</u>TH</span><span class="ex-l">Start with a body part</span></div>
+    </div>
+    <p>Harder boards plant red herrings: a word that seems to fit two groups, or a few words that hint at a category which is not there at all. If a guess looks right and is not, one of its words belongs somewhere else.</p>
+    <h3>Difficulty</h3>
+    <ul>
+      <li><strong>Beginner</strong>: plain categories, everyday words, no overlaps.</li>
+      <li><strong>Easy</strong>: broader categories and the occasional letter pattern.</li>
+      <li><strong>Medium</strong>: missing words, rhymes and a few red herrings.</li>
+      <li><strong>Hard</strong>: planned decoys, double meanings and trickier wordplay.</li>
+    </ul>
+    <h3>Useful tools</h3>
+    <ul>
+      <li><strong>Drag</strong> a tile onto another to swap them (press and hold on a touch screen).</li>
+      <li><strong>Markers</strong>: select some tiles and tap a number to tag them as a possible group. Tap the number again later to select them all. <strong>Gather</strong> pulls tagged and selected tiles together.</li>
+      <li><strong>Find letters</strong> highlights every tile containing what you type, which helps with hidden words.</li>
+      <li><strong>Hint</strong> points out tiles from the easiest remaining group, then its title. Hints are counted in your result.</li>
+      <li>The <strong>guess list</strong> under the board keeps every miss and how close it was.</li>
+      <li>The <strong>history</strong> under the board lists everything you do to the tiles: selecting, swapping, shuffling, gathering, marking. Press a line to put the tiles back as they were at that point, or a later one to go forward again. A guess or a hint is listed too, but going back past one does not take it back: mistakes and hints stay counted.</li>
+    </ul>
+    <h3>The daily</h3>
+    <p>Each day has one 4×4 that is the same for everyone. Monday’s is the gentlest and the weekend’s the hardest. <strong>Daily</strong>, at the top of the page, opens a calendar with your results and your streak. From there you can play any earlier day, look at a finished board again, or carry on with a daily you left halfway: an unfinished daily is put aside for you, not lost. The streak counts only dailies solved on their own day.</p>
+    <h3>Sharing and making your own</h3>
+    <p>Every puzzle has a code. Copy the link and anyone who opens it gets the same board. <strong>Create</strong> lets you write your own groups; the link scrambles the answers. <strong>Save</strong> keeps a puzzle you are writing under <strong>My puzzles</strong> in this browser, finished or not, and pasting a code or link there opens that puzzle in the editor again.</p>
+    <h3>Keyboard</h3>
+    <p class="keys"><kbd>←↑↓→</kbd> move · <kbd>Space</kbd> select · <kbd>Enter</kbd> submit · <kbd>Esc</kbd> deselect · <kbd>S</kbd> shuffle · <kbd>H</kbd> hint · <kbd>G</kbd> gather · <kbd>Z</kbd> undo · <kbd>Y</kbd> redo · <kbd>1</kbd>–<kbd>9</kbd> mark · <kbd>0</kbd> unmark · <kbd>/</kbd> find · <kbd>P</kbd> pause · <kbd>N</kbd> new · <kbd>D</kbd> daily</p>
+    <div class="dlg-actions"><button class="btn primary big" value="ok">Got it</button></div>
+  </form>
+</dialog>
+
+<script src="js/bank.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

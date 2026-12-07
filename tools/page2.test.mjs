@@ -1,5 +1,6 @@
 // More interface checks. Run with:  node tools/page2.test.mjs   or   deno run -A tools/page2.test.mjs
-// More flows: hints, unlimited mistakes, midnight, sharing text, the caps on what is kept, links arriving mid-game.
+// More flows: hints, unlimited mistakes, midnight, sharing text, the caps on what is kept, links arriving mid-game,
+// the history, organizing the board, and the last group.
 import { openPage, sleep, Ev } from './page-stub.mjs';
 import process from 'node:process';
 let fails = 0, checks = 0;
@@ -214,6 +215,76 @@ console.log('the history');
   ok(lines().join('|') === 'Start' && st().solved.length === 1 && st().order.length === 12, 'a history that makes no sense is dropped, and the game kept');
   await p.solveAll();
   ok(p.game.done && p.$('hist').hidden, 'a finished board has no history to go back through');
+  closeAll();
+}
+
+console.log('organizing, and the last group');
+{
+  if (p) p.kill();
+  const os = new Map([['akin.settings', JSON.stringify({ motion: true })], ['akin.seen', 'true']]);
+  p = openPage({ store: os, clock }); await sleep(60); if (p.game.pause) p.$('veil-btn').click();
+  const G = () => p.game, st = () => p.game.state;
+  const lines = () => p.$('hist-list').querySelectorAll('.hist-item').map((b) => b.querySelector('.hist-text').textContent);
+  const onPage = () => p.tiles().map((t) => +t.dataset.id).join();
+  const start = st().order.slice();
+  ok(G().cols === 4 && start.length === 16 && !p.$('btn-organize').disabled, 'a 4×4, four tiles to a row, with Organize under it');
+  p.$('btn-organize').click();
+  ok(/Select some tiles first/.test(text('toasts')) && st().order.join() === start.join() && lines().join('|') === 'Start', 'with nothing selected or marked, Organize says what it needs: ' + text('toasts'));
+
+  // the selection goes to the top, side by side
+  const pick = [start[9], start[2], start[14]];
+  for (const id of pick) p.tile(id).click();
+  p.$('btn-organize').click();
+  const rest = start.filter((id) => !pick.includes(id));
+  ok(st().order.join() === [start[2], start[9], start[14], ...rest].join(), 'the tiles selected go to the top in the order they stood in, and the rest keep theirs: ' + st().order.join());
+  ok(G().selected.join() === pick.join() && lines()[lines().length - 1] === 'Organize' && onPage() === st().order.join(), 'they stay selected, the move is in the history, and the page follows');
+  const n = lines().length;
+  p.$('btn-organize').click();
+  ok(/Already organized/.test(text('toasts')) && lines().length === n, 'a second press changes nothing, and says so: ' + text('toasts'));
+
+  // markers get a row each, in their own order, above the tiles that are only selected
+  p.key('2'); // the three selected become marker 2
+  p.tile(rest[5]).click(); p.tile(rest[1]).click(); p.key('1');
+  p.tile(rest[8]).click();
+  const before = st().order.slice();
+  p.key('o');
+  const want = [rest[1], rest[5], rest[0], rest[2], start[2], start[9], start[14], rest[3], rest[8], rest[4], rest[6], rest[7], rest[9], rest[10], rest[11], rest[12]];
+  ok(st().order.join() === want.join(), 'O organizes too: marker 1, marker 2 and the selection each start a row, filled out with loose tiles in the order those stood in: ' + st().order.join());
+  ok(onPage() === want.join() && st().marks[rest[1]] === 1 && st().marks[start[9]] === 2 && G().selected.join() === String(rest[8]), 'markers and selection are left as they were');
+  p.key('z');
+  ok(st().order.join() === before.join() && onPage() === before.join(), 'Z takes it back');
+  p.key('y');
+  ok(st().order.join() === want.join(), 'and Y does it again');
+  p.tile(rest[1]).click(); // a marked tile, selected as well
+  p.$('btn-organize').click();
+  ok(st().order.join() === want.join() && /Already organized/.test(text('toasts')), 'a marked tile stays in its marker’s row when it is selected too');
+  p.$('btn-pause').click();
+  ok(p.$('btn-organize').disabled, 'a paused board cannot be organized');
+  p.$('veil-btn').click();
+  ok(!p.$('btn-organize').disabled, 'and can again once it is back');
+
+  // with too few loose tiles to fill a row out, the sets just follow each other
+  p.key('Escape'); p.key('0');
+  ok(!G().selected.length && !Object.keys(st().marks).length, 'selection and markers cleared');
+  const groups = [...new Set(st().order.map((id) => st().groupOf[id]))];
+  await p.solveGroup(groups[0]); await p.solveGroup(groups[1]);
+  const o8 = st().order.slice();
+  ok(o8.length === 8 && !G().selected.length, 'two groups found, eight tiles left');
+  p.tile(o8[6]).click(); p.tile(o8[1]).click(); p.key('1');
+  p.tile(o8[0]).click(); p.tile(o8[4]).click(); p.key('2');
+  p.tile(o8[2]).click(); p.tile(o8[3]).click(); p.tile(o8[7]).click(); p.key('3');
+  p.$('btn-organize').click();
+  ok(st().order.join() === [o8[1], o8[6], o8[0], o8[4], o8[2], o8[3], o8[7], o8[5]].join(), 'one loose tile cannot fill the gap after marker 1, so it goes last: ' + st().order.join());
+
+  // the last group is left for the player to pick out
+  await p.solveGroup(groups[2]); await sleep(60);
+  ok(st().solved.length === 3 && st().order.length === 4, 'three groups found, one to go');
+  ok(!G().selected.length && !p.tiles().some((t) => t.classList.contains('is-selected')), 'the last four are not selected for you');
+  ok(p.$('btn-submit').disabled && text('picked') === '0 of 4 selected' && /^Found: /.test(lines()[lines().length - 1]), 'so Submit waits for them: ' + text('picked'));
+  for (const id of st().order.slice(0, 3)) p.tile(id).click();
+  ok(p.$('btn-submit').disabled && text('picked') === '3 of 4 selected', 'three of them are not enough');
+  await p.solveAll();
+  ok(p.game.done && st().status === 'won' && st().mistakes === 0 && p.$('btn-organize').disabled, 'picking all four and submitting finishes the puzzle');
   closeAll();
 }
 

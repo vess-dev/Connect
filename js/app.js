@@ -507,8 +507,10 @@
     }
   }
   function reorderTiles() {
-    const tiles = $('tiles');
+    const tiles = $('tiles'), had = document.activeElement;
     flip(() => { for (const id of G.state.order) tiles.appendChild(tileEls.get(id)); });
+    // a tile that is moved drops the focus: hand it back, or the keyboard is left with no tile to work from
+    if (had && had !== document.activeElement && tiles.contains(had)) had.focus({ preventScroll: true });
   }
 
   // ------------------------------------------------------------------ rendering
@@ -573,6 +575,7 @@
     const live = isPlaying() && !G.pause && !G.busy;
     const full = G.selected.length === G.puzzle.size;
     $('btn-shuffle').disabled = !live || G.state.order.length < 2;
+    $('btn-organize').disabled = !live;
     $('btn-clear').disabled = !live || !G.selected.length;
     $('btn-hint').disabled = !live;
     $('btn-submit').disabled = !live || !full || G.blockedKey === selectionKey();
@@ -723,14 +726,35 @@
     reorderTiles(); save();
   }
 
-  function gather() {
+  // The board as Organize leaves it: each marker's tiles side by side, in the order of the markers,
+  // then the tiles that are only selected, then the rest. Within each of those, tiles keep the
+  // order they stood in. Every set starts a row of its own, so that a possible group reads across
+  // the board: the row before it is filled out with loose tiles, where enough of them are left.
+  function organized() {
+    const s = G.state, sel = new Set(G.selected), cols = G.cols || G.puzzle.size;
+    const sets = new Map(), loose = [];
+    for (const id of s.order) {
+      const k = s.marks[id] || (sel.has(id) ? 99 : 0); // a marker's number, or 99: after every marker
+      if (!k) loose.push(id); else if (sets.has(k)) sets.get(k).push(id); else sets.set(k, [id]);
+    }
+    const out = [];
+    let spare = 0;
+    for (const k of [...sets.keys()].sort((a, b) => a - b)) {
+      const gap = (cols - (out.length % cols)) % cols;
+      if (gap <= loose.length - spare) for (let i = 0; i < gap; i++) out.push(loose[spare++]);
+      out.push(...sets.get(k));
+    }
+    return out.concat(loose.slice(spare));
+  }
+  function organize() {
     if (!live()) return;
-    const s = G.state, sel = new Set(G.selected);
-    const rank = (id) => (s.marks[id] ? s.marks[id] : sel.has(id) ? 50 : 99);
-    const before = s.order.join(',');
-    s.order = s.order.map((id, i) => ({ id, i })).sort((a, b) => rank(a.id) - rank(b.id) || a.i - b.i).map((x) => x.id);
-    if (s.order.join(',') === before) { toast(Object.keys(s.marks).length || sel.size ? 'Already gathered' : 'Mark or select some tiles first'); return; }
-    record('Gather');
+    const s = G.state, to = organized();
+    if (to.join() === s.order.join()) {
+      toast(G.selected.length || Object.keys(s.marks).length ? 'Already organized' : $('tools').hidden ? 'Select some tiles first' : 'Select or mark some tiles first');
+      return;
+    }
+    s.order = to;
+    record('Organize');
     reorderTiles(); save();
   }
 
@@ -811,8 +835,6 @@
       G.busy = false;
       toast(G.puzzle.groups[group].label, 1700);
       if (G.state.status === 'won') { renderAll(); finish(); return; }
-      // one group left: nothing to decide, so line it up for a final press
-      if (G.state.solved.length === G.puzzle.groupCount - 1) { G.selected = G.state.order.slice(); }
       record('Found: ' + G.puzzle.groups[group].label, 'fixed');
       renderAll();
       const t = tileEls.get(G.focusId); if (t) t.focus({ preventScroll: true });
@@ -1421,9 +1443,9 @@
 
   $('btn-submit').addEventListener('click', submit);
   $('btn-shuffle').addEventListener('click', shuffle);
+  $('btn-organize').addEventListener('click', organize);
   $('btn-clear').addEventListener('click', deselect);
   $('btn-hint').addEventListener('click', hint);
-  $('btn-sort').addEventListener('click', gather);
   $('hist-undo').addEventListener('click', undo);
   $('hist-redo').addEventListener('click', redo);
   $('hist-list').addEventListener('click', (e) => { const b = e.target.closest('.hist-item'); if (b) histGo(+b.dataset.k); });
@@ -1550,7 +1572,7 @@
     else if (k === 'escape' || k === 'backspace') deselect();
     else if (k === 's') shuffle();
     else if (k === 'h') hint();
-    else if (k === 'g') gather();
+    else if (k === 'o') organize();
     else if (k === 'z') undo();
     else if (k === 'y') redo();
     else if (k === 'p') setPause('manual');

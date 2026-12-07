@@ -48,12 +48,15 @@ offline.
   code or link loads its puzzle back into the editor.
 - **Timer** that can be hidden, pauses, and stops when the window loses focus. While paused the
   board is blurred and hidden. Both behaviours can be switched off.
+- **Organize**, on every board: lines up the tiles you have selected at the top, side by side,
+  and leaves the rest in the order they were in. Tiles tagged with markers are lined up too, each
+  marker in a row of its own.
 - **Sorting tools** for big boards: drag tiles to swap them, tag candidate groups with numbered
-  markers, gather tagged tiles together, and highlight every tile containing some letters.
+  markers, and highlight every tile containing some letters.
 - **Feedback**: how many tiles a near miss was off by, a permanent list of guesses, stepped hints,
   and the option to keep playing after running out of mistakes.
 - **History**. Everything done to the tiles is listed under the board, a line a move: selecting,
-  swapping, shuffling, gathering, marking. Press a line (or Z and Y) to put the tiles back as they
+  swapping, shuffling, organizing, marking. Press a line (or Z and Y) to put the tiles back as they
   were then, or go forward again. Guesses and hints are listed too but are never taken back, so
   mistakes stay counted. The list is kept with the game between visits.
 - **Results** with time, a shareable emoji grid, and statistics kept on the device.

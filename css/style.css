@@ -213,9 +213,21 @@ main { flex: 1; width: 100%; max-width: calc(var(--board-max) + 28px); margin: 0
 .picked { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .picked.full { color: var(--accent); }
 
-.actions { display: flex; align-items: center; justify-content: space-between; gap: 10px 22px; flex-wrap: wrap; }
+.actions { container: actions / inline-size; display: flex; align-items: center; justify-content: space-between; gap: 10px 22px; flex-wrap: wrap; }
 .actions-left { display: flex; gap: 8px; flex-wrap: wrap; }
 #btn-submit { min-width: 132px; }
+/* The buttons go by the width of their own row, not the window's: the row is as wide as the board, and a 4×4 is narrow on any screen. */
+@container actions (max-width: 639px) { /* no room for all five side by side: Submit takes a row to itself */
+  .actions-left, #btn-submit { flex: 1 1 100%; }
+  .actions-left .btn { flex: 1; padding: 0 8px; }
+}
+@container actions (max-width: 439px) { /* a phone: smaller words */
+  .actions-left { gap: 6px; }
+  .actions-left .btn { gap: 0.3em; padding: 0 4px; font-size: 0.82rem; }
+}
+@container actions (max-width: 339px) { /* a small phone: the icons alone */
+  .actions-left .btn span { display: none; }
+}
 
 .tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 10px; border-top: 1.5px dashed var(--line); }
 .markers { display: flex; gap: 5px; flex-wrap: wrap; }
@@ -435,9 +447,6 @@ kbd { font: inherit; font-size: 0.8rem; font-weight: 700; padding: 2px 6px; bord
   .brand-name { font-size: 1.35rem; }
   main { padding: 2px 10px 22px; gap: 10px; }
   .actions { gap: 8px; }
-  .actions-left { flex: 1; }
-  .actions-left .btn { flex: 1; padding: 0 8px; }
-  #btn-submit { width: 100%; order: 2; }
   .find { margin-left: 0; flex: 1; }
   .find input { width: 100%; }
   .grid2 { grid-template-columns: 1fr; }
@@ -460,9 +469,6 @@ kbd { font: inherit; font-size: 0.8rem; font-weight: 700; padding: 2px 6px; bord
   #new-size { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); }
   .cal-dow, .cal-grid { gap: 3px; }
   .cal-nav #cal-today { padding: 0 12px; }
-}
-@media (max-width: 380px) {
-  .actions-left .btn span { display: none; }
 }
 @media (max-width: 349px) {
   .brand-name { display: none; }

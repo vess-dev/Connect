@@ -122,6 +122,7 @@
   <section class="actions" aria-label="Controls">
     <div class="actions-left">
       <button class="btn" id="btn-shuffle" title="Shuffle (S)"><svg class="ico"><use href="#i-shuffle"/></svg><span>Shuffle</span></button>
+      <button class="btn" id="btn-organize" title="Organize: line up the selected and marked tiles (O)"><svg class="ico"><use href="#i-sort"/></svg><span>Organize</span></button>
       <button class="btn" id="btn-clear" title="Deselect all (Esc)"><svg class="ico"><use href="#i-clear"/></svg><span>Deselect</span></button>
       <button class="btn" id="btn-hint" title="Hint (H)"><svg class="ico"><use href="#i-hint"/></svg><span>Hint</span></button>
     </div>
@@ -130,7 +131,6 @@
 
   <section class="tools" id="tools" aria-label="Sorting tools">
     <div class="markers" id="markers" role="group" aria-label="Markers"></div>
-    <button class="btn small" id="btn-sort" title="Gather marked and selected tiles (G)"><svg class="ico"><use href="#i-sort"/></svg><span>Gather</span></button>
     <label class="find"><svg class="ico"><use href="#i-search"/></svg><input id="find" type="search" placeholder="Find letters" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Highlight tiles containing these letters"></label>
   </section>
 
@@ -383,18 +383,19 @@
     <h3>Useful tools</h3>
     <ul>
       <li><strong>Drag</strong> a tile onto another to swap them (press and hold on a touch screen).</li>
-      <li><strong>Markers</strong>: select some tiles and tap a number to tag them as a possible group. Tap the number again later to select them all. <strong>Gather</strong> pulls tagged and selected tiles together.</li>
+      <li><strong>Organize</strong> lines up the tiles you have selected, side by side at the top of the board, and leaves the rest in the order they were in. Tiles tagged with markers are lined up too, above those, each marker in a row of its own.</li>
+      <li><strong>Markers</strong>: select some tiles and tap a number to tag them as a possible group. Tap the number again later to select them all.</li>
       <li><strong>Find letters</strong> highlights every tile containing what you type, which helps with hidden words.</li>
       <li><strong>Hint</strong> points out tiles from the easiest remaining group, then its title. Hints are counted in your result.</li>
       <li>The <strong>guess list</strong> under the board keeps every miss and how close it was.</li>
-      <li>The <strong>history</strong> under the board lists everything you do to the tiles: selecting, swapping, shuffling, gathering, marking. Press a line to put the tiles back as they were at that point, or a later one to go forward again. A guess or a hint is listed too, but going back past one does not take it back: mistakes and hints stay counted.</li>
+      <li>The <strong>history</strong> under the board lists everything you do to the tiles: selecting, swapping, shuffling, organizing, marking. Press a line to put the tiles back as they were at that point, or a later one to go forward again. A guess or a hint is listed too, but going back past one does not take it back: mistakes and hints stay counted.</li>
     </ul>
     <h3>The daily</h3>
     <p>Each day has one 4×4 that is the same for everyone. Monday’s is the gentlest and the weekend’s the hardest. <strong>Daily</strong>, at the top of the page, opens a calendar with your results and your streak. From there you can play any earlier day, look at a finished board again, or carry on with a daily you left halfway: an unfinished daily is put aside for you, not lost. The streak counts only dailies solved on their own day.</p>
     <h3>Sharing and making your own</h3>
     <p>Every puzzle has a code. Copy the link and anyone who opens it gets the same board. <strong>Create</strong> lets you write your own groups; the link scrambles the answers. <strong>Save</strong> keeps a puzzle you are writing under <strong>My puzzles</strong> in this browser, finished or not, and pasting a code or link there opens that puzzle in the editor again.</p>
     <h3>Keyboard</h3>
-    <p class="keys"><kbd>←↑↓→</kbd> move · <kbd>Space</kbd> select · <kbd>Enter</kbd> submit · <kbd>Esc</kbd> deselect · <kbd>S</kbd> shuffle · <kbd>H</kbd> hint · <kbd>G</kbd> gather · <kbd>Z</kbd> undo · <kbd>Y</kbd> redo · <kbd>1</kbd>–<kbd>9</kbd> mark · <kbd>0</kbd> unmark · <kbd>/</kbd> find · <kbd>P</kbd> pause · <kbd>N</kbd> new · <kbd>D</kbd> daily</p>
+    <p class="keys"><kbd>←↑↓→</kbd> move · <kbd>Space</kbd> select · <kbd>Enter</kbd> submit · <kbd>Esc</kbd> deselect · <kbd>S</kbd> shuffle · <kbd>O</kbd> organize · <kbd>H</kbd> hint · <kbd>Z</kbd> undo · <kbd>Y</kbd> redo · <kbd>1</kbd>–<kbd>9</kbd> mark · <kbd>0</kbd> unmark · <kbd>/</kbd> find · <kbd>P</kbd> pause · <kbd>N</kbd> new · <kbd>D</kbd> daily</p>
     <div class="dlg-actions"><button class="btn primary big" value="ok">Got it</button></div>
   </form>
 </dialog>
